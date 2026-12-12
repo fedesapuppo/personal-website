@@ -5,8 +5,17 @@
     <link>https://fedesapuppo.com/blog/</link>
     <description>Field notes from a Ruby on Rails developer. Bug autopsies, refactor diaries, and lessons from the Rails Way.</description>
     <language>en</language>
-    <lastBuildDate>Wed, 18 Nov 2026 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 12 Dec 2026 00:00:00 +0000</lastBuildDate>
     <atom:link href="https://fedesapuppo.com/blog/feed.xml" rel="self" type="application/rss+xml"/>
+
+    <item>
+      <title>A screenshot is not a check</title>
+      <link>https://fedesapuppo.com/blog/screenshot-is-not-a-check.html</link>
+      <guid>https://fedesapuppo.com/blog/screenshot-is-not-a-check.html</guid>
+      <pubDate>Sat, 12 Dec 2026 00:00:00 +0000</pubDate>
+      <description>My PRs passed my Figma fidelity review. Grokbot then checked them in a real browser at three widths and found eight fails: gaps, a split switcher, a clipped label, an unclamped header. Why a pixel diff misses what moves, and why open never counts as pass.</description>
+      <author>fedesapuppo@gmail.com (Federico Sapuppo)</author>
+    </item>
 
     <item>
       <title>Three days, one month of work</title>

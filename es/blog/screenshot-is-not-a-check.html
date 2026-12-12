@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Mis PRs pasaron una revisión de fidelidad contra Figma. Una corrida en el navegador igual encontró ocho fallos. Lo que una comparación de píxeles no ve, y cómo un agente lo verifica con números en vez de capturas.">
+    <title>Una captura no es una verificación | Federico Sapuppo</title>
+<link rel="canonical" href="https://fedesapuppo.com/es/blog/screenshot-is-not-a-check.html">
+
+    <meta property="og:type" content="article">
+    <meta property="og:locale" content="es_AR">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:title" content="Una captura no es una verificación">
+    <meta property="og:description" content="Mis PRs coincidían con Figma. Una corrida en el navegador igual encontró ocho fallos.">
+    <meta property="article:published_time" content="2026-12-12">
+    <meta property="article:author" content="Federico Sapuppo">
+    <meta property="og:image" content="https://fedesapuppo.com/og-image.jpg">
+    <meta property="og:image:width" content="1600">
+    <meta property="og:image:height" content="1600">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:image" content="https://fedesapuppo.com/og-image.jpg">
+    <meta name="twitter:title" content="Una captura no es una verificación">
+    <meta name="twitter:description" content="Mis PRs coincidían con Figma. Una corrida en el navegador igual encontró ocho fallos.">
+
+    <link rel="alternate" hreflang="en" href="https://fedesapuppo.com/blog/screenshot-is-not-a-check.html">
+    <link rel="alternate" hreflang="es-AR" href="https://fedesapuppo.com/es/blog/screenshot-is-not-a-check.html">
+    <link rel="alternate" hreflang="x-default" href="https://fedesapuppo.com/blog/screenshot-is-not-a-check.html">
+
+    <link rel="alternate" type="application/rss+xml" title="Off The Rails: Federico Sapuppo" href="https://fedesapuppo.com/blog/feed.xml">
+    <link rel="stylesheet" href="../../styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "headline": "Una captura no es una verificación",
+      "datePublished": "2026-12-12",
+      "inLanguage": "es-AR",
+      "author": {
+        "@type": "Person",
+        "name": "Federico Sapuppo"
+      },
+      "publisher": {
+        "@type": "Person",
+        "name": "Federico Sapuppo"
+      },
+      "description": "Por qué una comparación de píxeles contra Figma no ve modales, tooltips ni orden de foco, y cómo un agente verifica un PR en un navegador real con valores esperados y medidos."
+    }
+    </script>
+</head>
+<body class="blog-post">
+    <nav class="navbar">
+        <div class="container">
+            <a href="../../index.html" class="logo" aria-label="Federico Sapuppo home"><img src="../../favicon.svg" alt=""></a>
+            <ul class="nav-links">
+                <li><a href="../../index.html#about">Sobre mí</a></li>
+                <li><a href="../../index.html#experience">Experiencia</a></li>
+                <li><a href="../../index.html#off-the-rails">Blog</a></li>
+                <li><a href="../../index.html#contact">Contacto</a></li>
+                <li><a href="../../blog/screenshot-is-not-a-check.html" lang="en" hreflang="en" aria-label="Read in English">EN</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <header class="post-hero">
+        <div class="container">
+            <a href="../../blog/screenshot-is-not-a-check.html" class="post-lang-pill" lang="en" hreflang="en" aria-label="Read in English">
+                <span class="post-lang-pill-code" aria-hidden="true">EN</span>
+                <span class="post-lang-pill-full">Also in English</span>
+            </a>
+            <a href="../../index.html#off-the-rails" class="post-back-link">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                Volver a OffTheRails
+            </a>
+            <span class="post-eyebrow">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                Notas de campo · Lectura de 5 min
+            </span>
+            <h1 class="post-title">Una captura no es una verificación</h1>
+            <div class="post-meta">
+                <div class="post-meta-author">
+                    <div class="post-author-avatar">FS</div>
+                    <span>Federico Sapuppo</span>
+                </div>
+                <span class="post-meta-divider"></span>
+                <time datetime="2026-12-12">12 de diciembre de 2026</time>
+                <span class="post-meta-divider"></span>
+                <span>Alta Gracia, GMT-3</span>
+            </div>
+            <div class="post-meta-tags">
+                <span class="post-meta-tag">QA</span>
+                <span class="post-meta-tag">Playwright</span>
+                <span class="post-meta-tag">Figma</span>
+                <span class="post-meta-tag">Grokbot</span>
+            </div>
+        </div>
+    </header>
+
+    <article class="post-body">
+        <div class="container">
+            <div class="post-content">
+
+                <p>Viernes, 19:21. <a href="grokbot-three-days.html">Grokbot</a> abrió un Chrome headless contra un servidor de prueba, entró con una cuenta de test y arrancó con mis dos pull requests. A las 20:04 me mandó un PDF de 32 páginas: 39 checks pasaron, 8 fallaron, 3 quedaron abiertos. Los dos PRs ya habían pasado mi revisión de fidelidad contra Figma.</p>
+
+                <h2>Lo lento era verificar</h2>
+
+                <p>Trabajo en el rediseño de una aplicación web grande. Cada ticket viene con frames de Figma, y cada PR tiene que coincidir con ellos en tres anchos: 1440, 768 y 390. Algunas pantallas cambian según el rol, así que también entraba con cada rol.</p>
+
+                <p>Verificar llevaba más tiempo que el código. Figma de un lado, Chrome del otro, en cada ancho, para cada rol. Cuando el MCP de Figma llegaba a su límite diario, comparaba píxeles a mano. Cuando un arreglo rompía otra pantalla, empezaba de nuevo.</p>
+
+                <h2>Primer intento: comparar los frames</h2>
+
+                <p>Así que escribí una skill de Claude para eso, figma-fidelity-review. Exporta los frames de Figma, captura la app en cada ancho en modo claro y oscuro, y compara las dos imágenes. Lee los estilos calculados y los compara con los valores del frame. Cada vez que corregí su veredicto, la corrección fue a un archivo de reglas: el frame gana sobre lo viejo, el texto va palabra por palabra, se mide y nunca se adivina. Su checklist hoy tiene 372 líneas. Cada ítem es un arreglo de una ronda anterior.</p>
+
+                <p>Funciona bien para lo que está quieto: tamaños, espacios, fuentes, colores, componentes. Pero en diciembre seguían llegando bugs a QA después de que los frames coincidían. Una palabra partida al medio en una celda de tabla. El footer de un modal que una lista larga empujaba fuera del panel. La página 2 de una lista que devolvía un 500. Le agregué a la skill una sección llamada "Checks que una comparación de capturas no ve". No paraba de crecer.</p>
+
+                <h2>Un frame es una foto quieta</h2>
+
+                <p>La mayoría de los bugs que se me escaparon estaban en cosas que se mueven. Un modal que primero hay que abrir. Un tooltip que abre para el lado equivocado, o fuera de la pantalla. Adónde va el foco cuando apretás Tab. Un arreglo para un rol que rompe la pantalla de otro rol, en otro ancho. Una comparación de píxeles no ve nada de eso, porque nadie abrió el modal.</p>
+
+                <p>El segundo problema era la evidencia. Una captura no es una verificación. Una verificación es un valor esperado, un valor medido y un resultado. "Se ve bien" no es un resultado.</p>
+
+                <h2>Lo que hace Grokbot ahora</h2>
+
+                <p>Así que convertí mi checklist manual en instrucciones que un agente puede seguir en un navegador real. Le paso a Grokbot un número de PR. Después:</p>
+
+                <ol>
+                    <li>Lee el PR y su ticket, y escribe cada criterio de aceptación como un check con su valor esperado.</li>
+                    <li>Escribe un script de <a href="https://playwright.dev" target="_blank" rel="noopener noreferrer">Playwright</a> para esos checks, en 390, 768 y 1440.</li>
+                    <li>Inicia sesión, abre cada pantalla y mide la página renderizada: tamaños, espacios, texto cortado, cantidad de líneas, orden de foco, errores de consola, requests fallidos y un escaneo de <a href="https://github.com/dequelabs/axe-core" target="_blank" rel="noopener noreferrer">axe-core</a> sobre el componente.</li>
+                    <li>Guarda cada resultado con la captura que lo respalda.</li>
+                    <li>Arma un PDF con <a href="https://weasyprint.org" target="_blank" rel="noopener noreferrer">WeasyPrint</a>: los totales en la portada, una tabla de checks y después una página por captura, con círculos rojos sobre los fallos.</li>
+                </ol>
+
+                <p>Yo leo el PDF. No miro la corrida. Primero viene la tabla. Cuatro filas del viernes:</p>
+
+<pre><code class="language-none">CHECK                 ESPERADO                    MEDIDO                          RESULTADO
+Fechas, 768           cada campo de 160px         160x40 y 160x40, sin cortes     PASS
+Modal celular, 390    24px entre grupos           header a body 32px              FAIL
+Fila de stats, 768    cuatro stats en una fila    fila de 720px, caja de 688px    FAIL
+Encabezado, 1440      108px como máximo           143px, sublabel en 6 líneas     FAIL</code></pre>
+
+                <h2>Lo que los frames no vieron</h2>
+
+                <p>Los ocho fallos eran míos. En dos modales de celular, el espacio era de 32px donde el diseño pide 24px. Un selector que en 768 es un solo control unido se partía en dos píldoras en 390: 8px de separación, redondeadas en las cuatro esquinas. Pasaba en el modal que cambié y en otras tres pantallas que lo usan. En 768, una fila de estadísticas era 32px más ancha que su caja, así que "Total students" se veía como "Total student". Y un encabezado de tabla medía 143px de alto, porque un sublabel largo no tenía límite de líneas y ocupaba seis.</p>
+
+                <p>Ninguno es difícil de arreglar. Todos son difíciles de ver. Un espacio de 32px al lado de uno de 24px se ve bien en una captura. La "s" que falta es la última letra contra el borde de la pantalla.</p>
+
+                <p>Los aciertos fueron igual de concretos. Los datos del servidor no tenían ninguna etiqueta lo bastante larga para probar el corte a cinco líneas. Entonces Grokbot metió una etiqueta larga en la página, solo en el navegador, y la midió: cortada a cinco líneas, con el texto completo en un tooltip al pasar el mouse y al llegar con el teclado. Después revisó las otras 260 etiquetas de la página. Ninguna tenía tooltip ni una parada de Tab de más. Ese caso negativo es el que yo me habría salteado.</p>
+
+                <h2>Abierto no es aprobado</h2>
+
+                <p>Tres checks quedaron abiertos. Un reporte nunca terminó de generarse. Se quedó en "Generating report…" y 0% por más de dos minutos, así que sus filtros de fecha nunca aparecieron. La regla de las instrucciones es estricta. Si un check está bloqueado, probá otras rutas de solo lectura: otra cuenta, otros datos, otra página con el mismo componente. Si ninguna funciona, marcalo abierto y escribí qué lo bloqueó. Nunca lo cuentes como aprobado.</p>
+
+                <p>También encontró algo que no le pedí. En 768, el botón "Last" de un paginador quedaba encima de la flecha de página siguiente. El reporte lo anota como hallazgo y aclara que no lo comparó con la rama principal. O sea que el bug puede no ser mío. Me gusta que lo haya dicho.</p>
+
+                <p>También fue honesto con su propio hueco. Las instrucciones piden estampar en cada reporte el release y el commit del servidor, para que un deploy que todavía no salió no parezca un bug. Esta corrida no los capturó, y la portada lo dice.</p>
+
+                <h2>Qué cambió en cómo trabajo</h2>
+
+                <ul>
+                    <li>Fidelidad con Figma para lo que está quieto. Una corrida en el navegador para lo que se mueve: modales, tooltips, foco, otros roles, otros anchos.</li>
+                    <li>Cada check tiene un valor esperado, un valor medido y un resultado. Una captura es evidencia, no una verificación.</li>
+                    <li>Bloqueado es abierto, nunca aprobado. Anotá qué lo bloqueó.</li>
+                    <li>Los servidores compartidos son de solo lectura. Los casos extremos se arman en el navegador, no en la base de datos.</li>
+                </ul>
+
+                <p>La próxima vez que un arreglo rompa una pantalla que no abrí, quiero leerlo en la página 23 de un PDF, no en un mensaje de QA.</p>
+
+                <div class="post-signature">
+                    <p><em>Soy Fede Sapuppo, desarrollador Rails en Alta Gracia, Argentina. Dirijo <a href="https://crossledger.net" target="_blank" rel="noopener noreferrer">crossledger.net</a> y construyo en <a href="https://fedesapuppo.com">fedesapuppo.com</a>.</em></p>
+                </div>
+
+                <div class="post-back-bottom">
+                    <a href="../../index.html#off-the-rails">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="19" y1="12" x2="5" y2="12"></line>
+                            <polyline points="12 19 5 12 12 5"></polyline>
+                        </svg>
+                        Más de OffTheRails
+                    </a>
+                </div>
+            </div>
+        </div>
+    </article>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-socials">
+                <a href="https://github.com/fedesapuppo" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="GitHub">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                    </svg>
+                </a>
+                <a href="https://linkedin.com/in/federicosapuppo" target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label="LinkedIn">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+                    </svg>
+                </a>
+                <a href="mailto:fedesapuppo@hotmail.com" class="footer-social-link" aria-label="Email">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                        <polyline points="22,6 12,13 2,6"></polyline>
+                    </svg>
+                </a>
+            </div>
+            <div class="footer-divider"></div>
+            <p>&copy; 2026 Federico Sapuppo. Built with passion for clean, maintainable code.</p>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+</body>
+</html>
